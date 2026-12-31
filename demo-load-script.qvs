@@ -1,0 +1,65 @@
+// Demo ETL script for Hierarchical Gantt (Qlik Cloud & Qlik Sense On-Premise)
+// Paste this section into a blank app in Data Load Editor and click Load data.
+// Loads two independent demo tables (daily 3-level project + hourly schedule) with zero synthetic keys.
+
+// 1) Daily 3-level project dataset (Phase -> Task -> Resource, plus SlotId for multi-bar rows)
+TempProjectRaw:
+LOAD * INLINE [
+RawSlot, RawPhase, RawTask, RawResource, RawStart, RawDays, RawPct, RawColor
+S01, Discovery, Functional Requirements, Marco, 2026-04-01, 10, 100, #3b7ddd
+S02, Discovery, Functional Requirements, Marco, 2026-04-13, 3, 100, #3b7ddd
+S03, Discovery, Functional Requirements, Claire, 2026-04-06, 10, 100, #3b7ddd
+S04, Discovery, Qlik Data Architecture, Liam, 2026-04-15, 14, 100, #0c8599
+S05, Discovery, Qlik Data Architecture, Sofia, 2026-04-19, 12, 90, #0c8599
+S06, Engineering, QVD Connectors & ETL, Liam, 2026-05-01, 15, 85, #2b9e44
+S07, Engineering, QVD Connectors & ETL, Marco, 2026-05-10, 17, 65, #2b9e44
+S08, Engineering, Executive Sheets & Gantt, Sofia, 2026-05-15, 20, 60, #099268
+S09, Engineering, Executive Sheets & Gantt, Marco, 2026-05-20, 21, 45, #099268
+S10, QA & Rollout, UAT Validation, Claire, 2026-06-05, 15, 25, #d9480f
+S11, QA & Rollout, Production Deployment, Marco, 2026-06-12, 14, 10, #d9480f
+];
+
+GanttProjectDemo:
+NoConcatenate
+LOAD
+    Trim(RawSlot) AS SlotId,
+    Trim(RawPhase) AS Phase,
+    Trim(RawTask) AS Task,
+    Trim(RawResource) AS Resource,
+    Date(Date#(Trim(RawStart), 'YYYY-MM-DD'), 'YYYY-MM-DD') AS StartDate,
+    Date(Date#(Trim(RawStart), 'YYYY-MM-DD') + Num#(Trim(RawDays), '#0', '.', ',') - 1, 'YYYY-MM-DD') AS EndDate,
+    Num(Num#(Trim(RawDays), '#0', '.', ','), '#,##0') AS DurationDays,
+    Num(Num#(Trim(RawPct), '#0', '.', ',') / 100, '0%') AS Progress,
+    Trim(RawColor) AS BarColor
+RESIDENT TempProjectRaw;
+
+DROP TABLE TempProjectRaw;
+
+// 2) Hourly schedule dataset (Start Timestamp + decimal Duration in Hours)
+TempHourlyRaw:
+LOAD * INLINE [
+RawRunId, RawGroup, RawJob, RawOwner, RawStartTs, RawHours, RawPctH, RawColorH
+H01, Nightly Window, DWH Ingestion, Liam, 2026-12-30 06:00, 2.5, 100, #0c8599
+H02, Nightly Window, DWH Ingestion, Marco, 2026-12-30 07:30, 3.0, 80, #0c8599
+H03, Nightly Window, QVD Consolidation, Sofia, 2026-12-30 09:00, 2.5, 45, #0c8599
+H04, App Reloads, Sales Model Reload, Liam, 2026-12-30 11:30, 2.0, 30, #7048e8
+H05, App Reloads, Cloud Cache Warmup, Marco, 2026-12-30 12:00, 3.0, 20, #7048e8
+H06, App Reloads, PDF Report Dispatch, Claire, 2026-12-30 14:00, 1.5, 0, #7048e8
+];
+
+GanttHourlyDemo:
+NoConcatenate
+LOAD
+    Trim(RawRunId) AS HourlyRunId,
+    Trim(RawGroup) AS HourlyGroup,
+    Trim(RawJob) AS HourlyJob,
+    Trim(RawOwner) AS HourlyOwner,
+    Timestamp(Timestamp#(Trim(RawStartTs), 'YYYY-MM-DD hh:mm'), 'YYYY-MM-DD hh:mm') AS HourlyStart,
+    Num(Num#(Trim(RawHours), '#0.0', '.', ','), '#0.0') AS HourlyHours,
+    Num(Num#(Trim(RawPctH), '#0', '.', ',') / 100, '0%') AS HourlyProgress,
+    Trim(RawColorH) AS HourlyColor
+RESIDENT TempHourlyRaw;
+
+DROP TABLE TempHourlyRaw;
+
+TRACE Hierarchical Gantt demo datasets loaded successfully;

@@ -1,0 +1,16 @@
+{
+  "name": "Hierarchical Gantt",
+  "description": "Collapsible 3-level hierarchical Gantt chart with compact/stacked group bars, progress %, and continuous zoom from years to hours for Qlik Cloud and On-Premise.",
+  "type": "visualization",
+  "version": "1.0.0",
+  "icon": "bar-chart-horizontal",
+  "preview": "icon.png",
+  "author": "Marco Imperiale",
+  "homepage": "https://github.com/MarcoImperialeBiCons/qlik-hierarchical-gantt",
+  "keywords": "qlik-sense, visualization, gantt, timeline, hierarchy, cloud",
+  "license": "MIT",
+  "repository": "https://github.com/MarcoImperialeBiCons/qlik-hierarchical-gantt",
+  "dependencies": {
+    "qlik-sense": ">=3.0.x"
+  }
+}
