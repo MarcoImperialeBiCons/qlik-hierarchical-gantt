@@ -1,0 +1,354 @@
+/* Stili isolati per l'estensione Hierarchical Gantt su Qlik Sense Cloud e On-Premise */
+.qgc-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  font-family: "Source Sans Pro", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  color: #374151;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.qgc-root *,
+.qgc-root *::before,
+.qgc-root *::after {
+  box-sizing: border-box;
+}
+
+/* Testata fissa: pulsantiera a sinistra + doppia scala calendario a destra */
+.qgc-header {
+  display: flex;
+  flex: 0 0 50px;
+  height: 50px;
+  border-bottom: 1px solid #c5cbd3;
+  background: #ffffff;
+  z-index: 5;
+}
+
+.qgc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-right: 1px solid #b8bfc8;
+  background: #ffffff;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.qgc-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: #d1d5db;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.qgc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #374151;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.qgc-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.qgc-btn:active {
+  background: #e2e8f0;
+}
+
+.qgc-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qgc-scale-badge {
+  margin-left: auto;
+  font-size: 11px;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qgc-time-header {
+  position: relative;
+  flex: 1 1 auto;
+  height: 50px;
+  overflow: hidden;
+  background: #ffffff;
+  cursor: grab;
+}
+
+.qgc-time-header.qgc-dragging {
+  cursor: grabbing;
+}
+
+.qgc-time-tier-top {
+  position: relative;
+  height: 25px;
+  border-bottom: 1px solid #eef0f3;
+  overflow: hidden;
+}
+
+.qgc-time-tier-bottom {
+  position: relative;
+  height: 24px;
+  overflow: hidden;
+}
+
+.qgc-tick-top {
+  position: absolute;
+  top: 0;
+  height: 25px;
+  line-height: 25px;
+  padding-left: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4b5563;
+  border-left: 1px solid #d1d5db;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.qgc-tick-bottom {
+  position: absolute;
+  top: 0;
+  height: 24px;
+  line-height: 24px;
+  padding-left: 6px;
+  font-size: 11px;
+  color: #4b5563;
+  border-left: 1px solid #e5e7eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.qgc-tick-bottom.qgc-tick-shaded {
+  background: #f3f4f6;
+}
+
+/* Corpo scorrevole verticalmente: albero a sinistra + area SVG barre a destra */
+.qgc-body {
+  position: relative;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  align-items: flex-start;
+  background: #ffffff;
+}
+
+.qgc-tree-col {
+  flex-shrink: 0;
+  border-right: 1px solid #b8bfc8;
+  background: #e9eaec;
+  min-height: 100%;
+}
+
+.qgc-tree-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-bottom: 1px solid #c9cdd2;
+  color: #374151;
+  line-height: 1.35;
+  overflow: hidden;
+}
+
+.qgc-tree-row.qgc-level-phase,
+.qgc-tree-row.qgc-level-1 {
+  background: #ebedf0;
+  padding-left: 10px;
+  font-weight: 600;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.qgc-tree-row.qgc-level-phase:hover,
+.qgc-tree-row.qgc-level-1:hover {
+  background: #dfe3e8;
+}
+
+.qgc-tree-row.qgc-level-2 {
+  background: #f5f6f8;
+  padding-left: 24px;
+  font-weight: 500;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.qgc-tree-row.qgc-level-2:hover {
+  background: #e9ecef;
+}
+
+.qgc-tree-row.qgc-level-3 {
+  background: #ffffff;
+  padding-left: 42px;
+  font-weight: 400;
+  color: #4b5563;
+}
+
+.qgc-tree-row.qgc-level-group {
+  background: #f5f6f8;
+  padding-left: 24px;
+  font-weight: 400;
+  color: #374151;
+}
+
+.qgc-tree-row.qgc-level-group.qgc-collapsible {
+  cursor: pointer;
+}
+
+.qgc-tree-row.qgc-level-group.qgc-collapsible:hover {
+  background: #dcdfe3;
+}
+
+.qgc-tree-row.qgc-level-task {
+  background: #f8f9fa;
+  padding-left: 14px;
+  color: #374151;
+}
+
+.qgc-caret {
+  display: inline-block;
+  width: 14px;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: #374151;
+  margin-top: 2px;
+}
+
+.qgc-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+/* Area timeline a destra */
+.qgc-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 100%;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.qgc-canvas-wrap.qgc-dragging {
+  cursor: grabbing;
+}
+
+.qgc-svg {
+  display: block;
+  width: 100%;
+}
+
+.qgc-bar-group {
+  cursor: default;
+}
+
+.qgc-bar-group:hover .qgc-bar-outline {
+  stroke-width: 1.6;
+  filter: brightness(0.95);
+}
+
+/* Stato vuoto o messaggio configurazione */
+.qgc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  padding: 24px;
+  text-align: center;
+  color: #6b7280;
+  background: #f9fafb;
+}
+
+.qgc-empty-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.qgc-empty-hint {
+  max-width: 460px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Tooltip flottante */
+.qgc-tooltip {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: none;
+  background: rgba(17, 24, 39, 0.94);
+  color: #f9fafb;
+  padding: 8px 11px;
+  border-radius: 5px;
+  font-family: "Source Sans Pro", "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  max-width: 320px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  display: none;
+}
+
+.qgc-tt-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding-bottom: 3px;
+}
+
+.qgc-tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+}
+
+.qgc-tt-key {
+  color: #9ca3af;
+}
+
+.qgc-tt-val {
+  color: #f3f4f6;
+  font-weight: 500;
+  text-align: right;
+}
